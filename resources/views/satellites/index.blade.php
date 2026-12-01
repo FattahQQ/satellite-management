@@ -12,11 +12,13 @@
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">List of Satellites</h3>
-            <div class="card-tools">
-                <a href="{{ route('satellites.create') }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus"></i> Add New Satellite
-                </a>
-            </div>
+            @if(auth()->user()->role === 'admin')
+                <div class="card-tools">
+                    <a href="{{ route('satellites.create') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add New Satellite
+                    </a>
+                </div>
+            @endif
         </div>
 
         <div class="card-body">
@@ -69,7 +71,8 @@
                             <th>Name</th>
                             <th>Country</th>
                             <th>Orbit</th>
-                            <th>Epoch</th> <th>Launch Date</th>
+                            <th>Epoch</th>
+                            <th>Launch Date</th>
                             <th>Ground Station</th>
                             <th>Status</th>
                             <th width="15%">Actions</th>
@@ -84,11 +87,8 @@
                                 </td>
                                 <td>{{ $satellite->country }}</td>
                                 <td><span class="badge badge-info">{{ $satellite->orbit_type }}</span></td>
-                                
                                 <td><small class="text-muted">{{ $satellite->epoch }}</small></td>
-                                
                                 <td>{{ $satellite->launch_date->format('Y-m-d') }}</td>
-                                
                                 <td>
                                     @if($satellite->groundStation)
                                         {{ $satellite->groundStation->name }}
@@ -107,23 +107,25 @@
                                     <a href="{{ route('satellites.show', $satellite) }}" class="btn btn-info btn-sm" title="View">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    <a href="{{ route('satellites.edit', $satellite) }}" class="btn btn-warning btn-sm" title="Edit">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <form action="{{ route('satellites.destroy', $satellite) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm" title="Delete">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
-                                    
-                                    <form action="{{ route('satellites.sync-tle', $satellite) }}" method="POST" class="d-inline" onsubmit="return confirm('Tarik data TLE terbaru untuk {{ $satellite->name }}?')">
-                                        @csrf
-                                        <button type="submit" class="btn btn-success btn-sm" title="Update TLE dari Server">
-                                            <i class="fas fa-sync-alt"></i>
-                                        </button>
-                                    </form>
+
+                                    @if(auth()->user()->role === 'admin')
+                                        <a href="{{ route('satellites.edit', $satellite) }}" class="btn btn-warning btn-sm" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form action="{{ route('satellites.destroy', $satellite) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('satellites.sync-tle', $satellite) }}" method="POST" class="d-inline" onsubmit="return confirm('Tarik data TLE terbaru untuk {{ $satellite->name }}?')">
+                                            @csrf
+                                            <button type="submit" class="btn btn-success btn-sm" title="Update TLE dari Server">
+                                                <i class="fas fa-sync-alt"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @empty

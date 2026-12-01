@@ -12,11 +12,13 @@
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white d-flex align-items-center">
             <h3 class="card-title font-weight-bold m-0">List of Ground Stations</h3>
-            <div class="ml-auto">
-                <a href="{{ route('ground-stations.create') }}" class="btn btn-primary btn-sm">
-                    <i class="fas fa-plus"></i> Add New Ground Station
-                </a>
-            </div>
+            @if(auth()->user()->role === 'admin')
+                <div class="ml-auto">
+                    <a href="{{ route('ground-stations.create') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Add New Ground Station
+                    </a>
+                </div>
+            @endif
         </div>
 
         <div class="card-body">
@@ -57,16 +59,19 @@
                                     <a href="{{ route('ground-stations.show', $gs) }}" class="btn btn-info btn-sm" title="View">
                                         <i class="fas fa-eye"></i>
                                     </a>
-                                    <a href="{{ route('ground-stations.edit', $gs) }}" class="btn btn-warning btn-sm" title="Edit">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <form action="{{ route('ground-stations.destroy', $gs) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this ground station?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm" title="Delete">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
+
+                                    @if(auth()->user()->role === 'admin')
+                                        <a href="{{ route('ground-stations.edit', $gs) }}" class="btn btn-warning btn-sm" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <form action="{{ route('ground-stations.destroy', $gs) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this ground station?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @empty

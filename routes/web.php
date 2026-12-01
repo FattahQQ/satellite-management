@@ -1,16 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SatelliteController;
 use App\Http\Controllers\GroundStationController;
-use App\Http\Controllers\Auth\AuthController; // Wajib dipanggil agar tidak error
 
 // Redirect awal ke login
 Route::redirect('/', '/login');
 
 // --- PENGGANTI Auth::routes(); ---
-// Rute ini memanggil AuthController kustom milikmu (menampilkan tema galaksi)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -18,7 +17,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Rute logout (Hanya bisa diakses jika sudah login)
+// Rute logout
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // --- FITUR UTAMA APLIKASI ---
@@ -28,11 +27,18 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/satellites/live-tracking', [SatelliteController::class, 'liveTracking'])->name('satellites.live');
     Route::get('/satellites/pass-prediction', [SatelliteController::class, 'passPrediction'])->name('satellites.pass-prediction');
-    
-    Route::resource('satellites', SatelliteController::class);
-    Route::post('/satellites/{satellite}/sync-tle', [SatelliteController::class, 'syncSingleTLE'])->name('satellites.sync-tle');
-    
-    Route::resource('ground-stations', GroundStationController::class);
+
+    // Rute KHUSUS ADMIN (Tambah, Edit, Hapus, Sync TLE)
+    Route::middleware(['role:admin'])->group(function () {
+        Route::resource('satellites', SatelliteController::class)->except(['index', 'show']);
+        Route::post('/satellites/{satellite}/sync-tle', [SatelliteController::class, 'syncSingleTLE'])->name('satellites.sync-tle');
+
+        Route::resource('ground-stations', GroundStationController::class)->except(['index', 'show']);
+    });
+
+    // Rute BACA DATA (Bisa diakses Admin & User biasa)
+    Route::resource('satellites', SatelliteController::class)->only(['index', 'show']);
+    Route::resource('ground-stations', GroundStationController::class)->only(['index', 'show']);
 });
 
 // Redirect jika mengakses /home
