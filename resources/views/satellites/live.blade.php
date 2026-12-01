@@ -26,14 +26,23 @@
             transition: transform 0.2s ease;
         }
         
+        /* Label Nama Satelit Transparan Tanpa Blok Putih */
         .satellite-label {
             margin-top: 2px; 
-            background-color: rgba(255, 255, 255, 0.92);
-            padding: 2px 8px; 
-            border-radius: 4px; 
+            background-color: transparent;
+            padding: 0 4px; 
+            border: none;
             font-size: 11px; 
-            font-weight: bold; color: #333; border: 1px solid #ccc;
-            white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            font-weight: 700; 
+            color: #ffffff;
+            text-shadow: 
+                -1px -1px 0 #000,  
+                 1px -1px 0 #000,
+                -1px  1px 0 #000,
+                 1px  1px 0 #000,
+                 0px  2px 4px rgba(0, 0, 0, 0.95);
+            white-space: nowrap;
+            pointer-events: none;
         }
         
         /* Ikon Ground Station diperkecil menjadi 14px */
@@ -201,7 +210,7 @@
                                  alt="${sat.name}" 
                                  class="satellite-img-icon" 
                                  style="filter: drop-shadow(0 0 6px ${color}) drop-shadow(0 2px 4px rgba(0,0,0,0.85));">
-                            <div class="satellite-label" style="border-bottom: 3px solid ${color}">${sat.name}</div>
+                            <div class="satellite-label" style="text-decoration: underline; text-decoration-color: ${color}; text-decoration-thickness: 2px;">${sat.name}</div>
                         </div>
                     `,
                     iconSize: [0, 0], iconAnchor: [0, 0]
@@ -220,7 +229,6 @@
                 `;
 
                 trackers[sat.id] = {
-                    // SETTING LAYER: zIndexOffset: 1000 agar satelit selalu di paling atas
                     marker: L.marker([0, 0], {icon: customIcon, zIndexOffset: 1000}).bindPopup(satPopupContent).addTo(map), 
                     line: L.polyline([], {color: color, weight: 2, opacity: 0.6}).addTo(map),
                     footprint: L.circle([0, 0], {
@@ -237,7 +245,7 @@
                                 <div class="gs-custom-icon" style="border-color: ${color};">
                                     <i class="fas fa-satellite-dish" style="color: ${color}; font-size: 8px;"></i>
                                 </div>
-                                <div class="satellite-label" style="border-bottom: 2px solid ${color}; font-size: 8px;">
+                                <div class="satellite-label" style="font-size: 9px; color: #ffeb3b;">
                                     GS: ${sat.ground_station.name}
                                 </div>
                             </div>
@@ -262,7 +270,6 @@
                         </div>
                     `;
 
-                    // SETTING LAYER: zIndexOffset: -1000 agar GS selalu di lapisan bawah
                     trackers[sat.id].gsMarker = L.marker([sat.ground_station.latitude, sat.ground_station.longitude], {
                         icon: gsIcon, 
                         title: sat.ground_station.name,

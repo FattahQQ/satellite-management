@@ -40,18 +40,23 @@
             transition: transform 0.2s ease;
         }
 
-        /* Nama Satelit */
+        /* Nama Satelit Transparan dengan Outline Hitam */
         .satellite-label {
             margin-top: 2px;
-            background-color: rgba(255, 255, 255, 0.92);
-            padding: 2px 8px;
-            border-radius: 4px;
+            background-color: transparent;
+            padding: 0 4px;
+            border: none;
             font-size: 12px;
-            font-weight: bold;
-            color: #333;
-            border: 1px solid #ccc;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 
+                -1px -1px 0 #000,  
+                 1px -1px 0 #000,
+                -1px  1px 0 #000,
+                 1px  1px 0 #000,
+                 0px  2px 4px rgba(0, 0, 0, 0.95);
             white-space: nowrap;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            pointer-events: none;
         }
     </style>
 @endpush
@@ -204,7 +209,7 @@
                 html: `
                     <div class="satellite-marker-wrapper">
                         <img src="${satMarkerImgUrl}" alt="${satName}" class="satellite-img-icon">
-                        <div class="satellite-label" style="border-bottom: 3px solid #ff3333;">${satName}</div>
+                        <div class="satellite-label" style="text-decoration: underline; text-decoration-color: #ff3333; text-decoration-thickness: 2px;">${satName}</div>
                     </div>
                 `,
                 iconSize: [0, 0], iconAnchor: [0, 0] 
