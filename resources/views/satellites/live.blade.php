@@ -15,38 +15,25 @@
         .leaflet-container img { max-width: none !important; max-height: none !important; }
         .satellite-marker-wrapper {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            transform: translate(-50%, -14px); 
+            transform: translate(-50%, -22px); 
         }
         
-        /* Ikon Satelit Menonjol dengan Latar Warna & Animasi Denyut */
-        .satellite-custom-icon {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 13px;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-            animation: pulse-generic 1.8s infinite;
+        /* Gambar Ikon Satelit Custom */
+        .satellite-img-icon {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            transition: transform 0.2s ease;
         }
         
         .satellite-label {
-            margin-top: 5px; 
+            margin-top: 2px; 
             background-color: rgba(255, 255, 255, 0.92);
             padding: 2px 8px; 
             border-radius: 4px; 
             font-size: 11px; 
             font-weight: bold; color: #333; border: 1px solid #ccc;
             white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.25);
-        }
-        
-        @keyframes pulse-generic {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75); }
-            70% { transform: scale(1.05); box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
         }
         
         /* Ikon Ground Station diperkecil menjadi 14px */
@@ -174,6 +161,7 @@
             .addTo(map);
 
             const satellites = @json($satellites);
+            const satMarkerImgUrl = "{{ asset('images/satellite-marker.png') }}";
             const colors = ['#ff3333', '#00ff00', '#3366ff', '#ffff00', '#ff00ff', '#00ffff'];
 
             function parseTLEEpoch(tleLine1) {
@@ -209,10 +197,11 @@
                     className: 'custom-icon',
                     html: `
                         <div class="satellite-marker-wrapper">
-                            <div class="satellite-custom-icon" style="background-color: ${color}; box-shadow: 0 0 10px rgba(${hexToRgb(color)}, 0.85);">
-                                <i class="fas fa-satellite"></i>
-                            </div>
-                            <div class="satellite-label" style="border-bottom: 2px solid ${color}">${sat.name}</div>
+                            <img src="${satMarkerImgUrl}" 
+                                 alt="${sat.name}" 
+                                 class="satellite-img-icon" 
+                                 style="filter: drop-shadow(0 0 6px ${color}) drop-shadow(0 2px 4px rgba(0,0,0,0.85));">
+                            <div class="satellite-label" style="border-bottom: 3px solid ${color}">${sat.name}</div>
                         </div>
                     `,
                     iconSize: [0, 0], iconAnchor: [0, 0]
@@ -502,11 +491,6 @@
                     });
                 }
             }
-        }
-
-        function hexToRgb(hex) {
-            var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-            return result ? parseInt(result[1], 16) + ',' + parseInt(result[2], 16) + ',' + parseInt(result[3], 16) : '255,255,255';
         }
     </script>
 @endpush
