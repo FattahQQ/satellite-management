@@ -15,7 +15,7 @@
             <h3 class="card-title font-weight-bold">Ground Station Information</h3>
         </div>
 
-        <form action="{{ route('ground-stations.store') }}" method="POST">
+        <form action="{{ route('ground-stations.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
                 <div class="row">
@@ -101,6 +101,20 @@
                 </div>
 
                 <div class="form-group mt-2">
+                    <label for="image">Station Image <small class="text-muted">(Optional)</small></label>
+                    <input type="file" class="form-control-file @error('image') is-invalid @enderror" 
+                           id="image" name="image" accept="image/jpeg,image/png,image/jpg,image/webp" onchange="previewCreateImage(event)">
+                    @error('image')
+                        <span class="invalid-feedback d-block">{{ $message }}</span>
+                    @enderror
+                    <small class="form-text text-muted">Format: JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.</small>
+
+                    <div id="createImagePreviewWrapper" class="mt-2" style="display: none;">
+                        <img id="createImagePreview" src="#" alt="Preview Station Image" class="img-thumbnail" style="max-height: 180px; object-fit: cover;">
+                    </div>
+                </div>
+
+                <div class="form-group mt-2">
                     <label for="description">Description</label>
                     <textarea class="form-control @error('description') is-invalid @enderror" 
                               id="description" name="description" rows="4">{{ old('description') }}</textarea>
@@ -124,6 +138,24 @@
 
 @push('scripts')
 <script>
+    function previewCreateImage(event) {
+        const input = event.target;
+        const wrapper = document.getElementById('createImagePreviewWrapper');
+        const preview = document.getElementById('createImagePreview');
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                wrapper.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.src = '#';
+            wrapper.style.display = 'none';
+        }
+    }
+
     function fetchAltitude() {
         let lat = document.getElementById('latitude').value;
         let lng = document.getElementById('longitude').value;

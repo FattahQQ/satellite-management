@@ -16,6 +16,7 @@ class GroundStation extends Model
         'latitude',
         'longitude',
         'altitude',
+        'image',
         'description'
     ];
 

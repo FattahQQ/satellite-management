@@ -165,7 +165,7 @@ class SatelliteController extends Controller
         }
 
         try {
-            $response = Http::timeout(15)->get($url);
+            $response = Http::connectTimeout(3)->timeout(8)->get($url);
 
             if ($response->successful()) {
                 $lines = array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $response->body())));
@@ -218,7 +218,7 @@ class SatelliteController extends Controller
             return redirect()->back()->with('warning', 'Tidak ada satelit berstatus aktif untuk disinkronkan.');
         }
 
-        $successCount = 0;
+        $successSatellites = [];
         $failedSatellites = [];
 
         foreach ($satellites as $satellite) {
@@ -234,13 +234,13 @@ class SatelliteController extends Controller
             }
 
             try {
-                $response = Http::timeout(10)->get($url);
+                $response = Http::connectTimeout(3)->timeout(6)->get($url);
 
                 if ($response->successful()) {
                     $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $response->body()))));
 
                     if (count($lines) > 0 && stripos($lines[0], 'No TLE found') !== false) {
-                        $failedSatellites[] = "{$satellite->name} (No TLE found / decommissioned)";
+                        $failedSatellites[] = "{$satellite->name} (tidak ditemukan / nonaktif)";
                         continue;
                     }
 
@@ -263,7 +263,7 @@ class SatelliteController extends Controller
                     }
 
                     if ($isUpdated) {
-                        $successCount++;
+                        $successSatellites[] = $satellite->name;
                     } else {
                         $failedSatellites[] = "{$satellite->name} (nama tidak cocok)";
                     }
@@ -271,16 +271,24 @@ class SatelliteController extends Controller
                     $failedSatellites[] = "{$satellite->name} (HTTP {$response->status()})";
                 }
             } catch (\Exception $e) {
-                $failedSatellites[] = "{$satellite->name} (koneksi timeout/gagal)";
+                $failedSatellites[] = "{$satellite->name} (timeout / gagal koneksi)";
             }
         }
 
-        $message = "Sinkronisasi selesai: {$successCount} satelit berhasil diperbarui.";
-        if (!empty($failedSatellites)) {
-            $message .= ' Dilewati/gagal: ' . implode(', ', $failedSatellites) . '.';
-            return redirect()->back()->with('warning', $message);
+        $successCount = count($successSatellites);
+        $failedCount = count($failedSatellites);
+
+        $parts = ["Sinkronisasi selesai: {$successCount} berhasil, {$failedCount} gagal/dilewati."];
+
+        if ($successCount > 0) {
+            $parts[] = 'Berhasil: ' . implode(', ', $successSatellites) . '.';
         }
 
-        return redirect()->back()->with('success', $message);
+        if ($failedCount > 0) {
+            $parts[] = 'Gagal/dilewati: ' . implode(', ', $failedSatellites) . '.';
+            return redirect()->back()->with('warning', implode(' ', $parts));
+        }
+
+        return redirect()->back()->with('success', implode(' ', $parts));
     }
 }

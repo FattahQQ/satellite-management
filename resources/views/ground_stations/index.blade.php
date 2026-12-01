@@ -27,6 +27,7 @@
                     <thead class="thead-light">
                         <tr>
                             <th width="5%">#</th>
+                            <th width="10%" class="text-center">Photo</th>
                             <th>Station Name</th>
                             <th>Location</th>
                             <th>Country</th>
@@ -39,6 +40,18 @@
                         @forelse($groundStations as $gs)
                             <tr>
                                 <td>{{ $loop->iteration + ($groundStations->currentPage() - 1) * $groundStations->perPage() }}</td>
+                                <td class="text-center align-middle">
+                                    @if($gs->image)
+                                        <img src="{{ asset('storage/' . $gs->image) }}" 
+                                             alt="{{ $gs->name }}" 
+                                             class="img-thumbnail" 
+                                             style="width: 64px; height: 48px; object-fit: cover;">
+                                    @else
+                                        <span class="text-muted" title="No photo available">
+                                            <i class="fas fa-satellite-dish fa-lg"></i>
+                                        </span>
+                                    @endif
+                                </td>
                                 <td><strong>{{ $gs->name }}</strong></td>
                                 <td>{{ $gs->location }}</td>
                                 <td>{{ $gs->country }}</td>
@@ -76,7 +89,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-4 text-muted">
+                                <td colspan="8" class="text-center py-4 text-muted">
                                     <i class="fas fa-satellite-dish fa-2x mb-2 d-block"></i>
                                     No ground stations found
                                 </td>

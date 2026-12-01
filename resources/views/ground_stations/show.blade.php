@@ -12,6 +12,25 @@
 @section('content')
     <div class="row">
         <div class="col-md-5">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white">
+                    <h3 class="card-title font-weight-bold m-0">Station Image</h3>
+                </div>
+                <div class="card-body text-center d-flex align-items-center justify-content-center" style="min-height: 220px;">
+                    @if($groundStation->image)
+                        <img src="{{ asset('storage/' . $groundStation->image) }}" 
+                             alt="{{ $groundStation->name }}" 
+                             class="img-fluid rounded shadow-sm" 
+                             style="max-height: 210px; object-fit: cover;">
+                    @else
+                        <div class="text-muted">
+                            <i class="fas fa-satellite-dish fa-4x"></i>
+                            <p class="mt-3 mb-0">No image available</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white d-flex align-items-center">
                     <h3 class="card-title font-weight-bold m-0">Station Information</h3>
