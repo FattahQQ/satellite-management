@@ -13,7 +13,14 @@
         <div class="card-header">
             <h3 class="card-title">List of Satellites</h3>
             @if(auth()->user()->role === 'admin')
-                <div class="card-tools">
+                <div class="card-tools d-flex align-items-center" style="gap: 8px;">
+                    <form action="{{ route('satellites.sync-all-tle') }}" method="POST" class="d-inline" onsubmit="if(confirm('Sinkronisasi data TLE terbaru untuk semua satelit aktif?')){ const btn = this.querySelector('button'); btn.disabled = true; btn.innerHTML = '<i class=\'fas fa-spinner fa-spin\'></i> Syncing...'; return true; } return false;">
+                        @csrf
+                        <button type="submit" class="btn btn-success btn-sm">
+                            <i class="fas fa-sync-alt"></i> Sync All Active TLE
+                        </button>
+                    </form>
+
                     <a href="{{ route('satellites.create') }}" class="btn btn-primary btn-sm">
                         <i class="fas fa-plus"></i> Add New Satellite
                     </a>

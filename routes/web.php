@@ -30,6 +30,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Rute KHUSUS ADMIN (Tambah, Edit, Hapus, Sync TLE)
     Route::middleware(['role:admin'])->group(function () {
+        Route::post('/satellites/sync-all-tle', [SatelliteController::class, 'syncAllTLE'])->name('satellites.sync-all-tle');
         Route::resource('satellites', SatelliteController::class)->except(['index', 'show']);
         Route::post('/satellites/{satellite}/sync-tle', [SatelliteController::class, 'syncSingleTLE'])->name('satellites.sync-tle');
 

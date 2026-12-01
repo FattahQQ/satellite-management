@@ -51,7 +51,7 @@ class SatelliteController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'norad_id' => 'nullable|string|max:50',
-            'tle_url' => 'nullable|url|max:255', // <-- Tambahan validasi
+            'tle_url' => 'nullable|url|max:255',
             'country' => 'required|string|max:255',
             'launch_date' => 'required|date',
             'orbit_type' => 'required|in:LEO,MEO,GEO',
@@ -124,7 +124,6 @@ class SatelliteController extends Controller
     
     public function liveTracking()
     {
-        // Tambahkan with('groundStation') agar relasinya ikut dikirim ke JavaScript
         $satellites = Satellite::with('groundStation')
             ->active()
             ->whereNotNull('tle_line1')
@@ -147,15 +146,13 @@ class SatelliteController extends Controller
         return view('satellites.pass_prediction', compact('satellites', 'groundStations'));
     }
 
-    // Fungsi Sinkronisasi TLE dengan URL Dinamis
+    // Fungsi Sinkronisasi TLE Satuan
     public function syncSingleTLE(Satellite $satellite)
     {
         $url = '';
         $sumber = '';
-        $isGlobal = false; // Flag khusus CelesTrak karena format pencocokannya beda
+        $isGlobal = false;
 
-        // STRATEGI PENGAMBILAN DATA (PRIORITAS: URL Dinamis > CelesTrak > Lokal)
-        // STRATEGI PENGAMBILAN DATA
         if (!empty($satellite->tle_url)) {
             $url = $satellite->tle_url;
             $sumber = 'Custom API URL';
@@ -164,7 +161,6 @@ class SatelliteController extends Controller
             $sumber = 'CelesTrak (Global)';
             $isGlobal = true;
         } else {
-            // PERUBAHAN LOGIKA: Cegah update otomatis jika tidak ada referensi link
             return redirect()->back()->with('error', 'Gagal memperbarui: Satelit ini belum memiliki Dynamic API URL atau NORAD ID.');
         }
 
@@ -181,25 +177,20 @@ class SatelliteController extends Controller
 
                 $isUpdated = false;
 
-                // Looping setiap 3 baris (Nama, Line 1, Line 2)
                 for ($i = 0; $i < count($lines); $i += 3) {
                     if (isset($lines[$i + 2])) {
                         $nameFromTxt = trim($lines[$i]);
                         $tle1 = trim($lines[$i + 1]);
                         $tle2 = trim($lines[$i + 2]);
 
-                        // PERBAIKAN LOGIKA PENCOCOKAN: 
-                        // Jika dari CelesTrak API ($isGlobal = true), data pasti hanya berisi 1 satelit, jadi langsung ambil.
-                        // Namun jika dari URL Lokal/Custom API, sistem diwajibkan mencocokkan NAMANYA karena file bisa berisi puluhan satelit.
                         if ($isGlobal || stripos($nameFromTxt, $satellite->name) !== false || stripos($satellite->name, $nameFromTxt) !== false) {
-                            
                             $satellite->update([
                                 'tle_line1' => $tle1,
                                 'tle_line2' => $tle2,
                             ]);
                             
                             $isUpdated = true;
-                            break; // Hentikan pencarian jika sudah ketemu
+                            break;
                         }
                     }
                 }
@@ -216,5 +207,80 @@ class SatelliteController extends Controller
         } catch (\Exception $e) {
             return redirect()->back()->with('error', "Koneksi ke {$sumber} gagal: " . $e->getMessage());
         }
+    }
+
+    // Fungsi Sinkronisasi TLE Massal untuk Semua Satelit Aktif
+    public function syncAllTLE()
+    {
+        $satellites = Satellite::active()->get();
+
+        if ($satellites->isEmpty()) {
+            return redirect()->back()->with('warning', 'Tidak ada satelit berstatus aktif untuk disinkronkan.');
+        }
+
+        $successCount = 0;
+        $failedSatellites = [];
+
+        foreach ($satellites as $satellite) {
+            if (!empty($satellite->tle_url)) {
+                $url = $satellite->tle_url;
+                $isGlobal = false;
+            } elseif (!empty($satellite->norad_id)) {
+                $url = "https://celestrak.org/NORAD/elements/gp.php?CATNR={$satellite->norad_id}&FORMAT=tle";
+                $isGlobal = true;
+            } else {
+                $failedSatellites[] = "{$satellite->name} (belum ada NORAD ID/URL)";
+                continue;
+            }
+
+            try {
+                $response = Http::timeout(10)->get($url);
+
+                if ($response->successful()) {
+                    $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $response->body()))));
+
+                    if (count($lines) > 0 && stripos($lines[0], 'No TLE found') !== false) {
+                        $failedSatellites[] = "{$satellite->name} (No TLE found / decommissioned)";
+                        continue;
+                    }
+
+                    $isUpdated = false;
+                    for ($i = 0; $i < count($lines); $i += 3) {
+                        if (isset($lines[$i + 2])) {
+                            $nameFromTxt = trim($lines[$i]);
+                            $tle1 = trim($lines[$i + 1]);
+                            $tle2 = trim($lines[$i + 2]);
+
+                            if ($isGlobal || stripos($nameFromTxt, $satellite->name) !== false || stripos($satellite->name, $nameFromTxt) !== false) {
+                                $satellite->update([
+                                    'tle_line1' => $tle1,
+                                    'tle_line2' => $tle2,
+                                ]);
+                                $isUpdated = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if ($isUpdated) {
+                        $successCount++;
+                    } else {
+                        $failedSatellites[] = "{$satellite->name} (nama tidak cocok)";
+                    }
+                } else {
+                    $failedSatellites[] = "{$satellite->name} (HTTP {$response->status()})";
+                }
+            } catch (\Exception $e) {
+                $failedSatellites[] = "{$satellite->name} (koneksi timeout/gagal)";
+            }
+        }
+
+        $message = "Sinkronisasi selesai: {$successCount} satelit berhasil diperbarui.";
+        if (!empty($failedSatellites)) {
+            $message .= ' Dilewati/gagal: ' . implode(', ', $failedSatellites) . '.';
+            return redirect()->back()->with('warning', $message);
+        }
+
+        return redirect()->back()->with('success', $message);
     }
 }
