@@ -134,6 +134,19 @@ class SatelliteController extends Controller
         return view('satellites.live', compact('satellites'));
     }
 
+    public function passPrediction()
+    {
+        $satellites = Satellite::with('groundStation')
+            ->active()
+            ->whereNotNull('tle_line1')
+            ->whereNotNull('tle_line2')
+            ->get();
+
+        $groundStations = GroundStation::all();
+
+        return view('satellites.pass_prediction', compact('satellites', 'groundStations'));
+    }
+
     // Fungsi Sinkronisasi TLE dengan URL Dinamis
     public function syncSingleTLE(Satellite $satellite)
     {

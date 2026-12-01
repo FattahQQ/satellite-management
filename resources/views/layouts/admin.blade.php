@@ -84,7 +84,7 @@
                     <li class="nav-header">SATELLITE MANAGEMENT</li>
 
                     <li class="nav-item">
-                        <a href="{{ route('satellites.index') }}" class="nav-link {{ request()->routeIs('satellites.*') && !request()->routeIs('satellites.live') ? 'active' : '' }}">
+                        <a href="{{ route('satellites.index') }}" class="nav-link {{ request()->routeIs('satellites.*') && !request()->routeIs('satellites.live') && !request()->routeIs('satellites.pass-prediction') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-satellite"></i>
                             <p>Satellites</p>
                         </a>
@@ -96,6 +96,16 @@
                             <p>
                                 Global Tracking
                                 <span class="right badge badge-danger">LIVE</span>
+                            </p>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{{ route('satellites.pass-prediction') }}" class="nav-link {{ request()->routeIs('satellites.pass-prediction') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-calendar-alt"></i>
+                            <p>
+                                Pass Prediction
+                                <span class="right badge badge-info">AOS/LOS</span>
                             </p>
                         </a>
                     </li>

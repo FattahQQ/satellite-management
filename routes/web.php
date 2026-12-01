@@ -27,6 +27,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/statistics', [DashboardController::class, 'statistics'])->name('statistics');
 
     Route::get('/satellites/live-tracking', [SatelliteController::class, 'liveTracking'])->name('satellites.live');
+    Route::get('/satellites/pass-prediction', [SatelliteController::class, 'passPrediction'])->name('satellites.pass-prediction');
     
     Route::resource('satellites', SatelliteController::class);
     Route::post('/satellites/{satellite}/sync-tle', [SatelliteController::class, 'syncSingleTLE'])->name('satellites.sync-tle');
