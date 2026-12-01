@@ -8,7 +8,224 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('adminlte/css/adminlte.min.css') }}">
-    
+
+    <style>
+        :root {
+            --mc-sidebar-top: #091124;
+            --mc-sidebar-bottom: #101b38;
+            --mc-surface: #f4f7fb;
+            --mc-border-dark: rgba(148, 163, 184, 0.14);
+            --mc-text-muted-dark: #64748b;
+            --mc-cyan: #38bdf8;
+        }
+
+        body {
+            background-color: var(--mc-surface);
+        }
+
+        /* Navbar atas lebih bersih dan lembut */
+        .main-header.navbar {
+            background-color: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        /* Sidebar tema Mission Control */
+        .main-sidebar.sidebar-mission-control {
+            background: linear-gradient(180deg, var(--mc-sidebar-top) 0%, var(--mc-sidebar-bottom) 100%) !important;
+            border-right: 1px solid var(--mc-border-dark);
+            box-shadow: 4px 0 24px rgba(2, 6, 23, 0.45) !important;
+        }
+
+        .sidebar-mission-control .brand-link {
+            background: rgba(15, 23, 42, 0.65);
+            border-bottom: 1px solid var(--mc-border-dark) !important;
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mc-brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(37, 99, 235, 0.32));
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            color: var(--mc-cyan);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+            flex-shrink: 0;
+        }
+
+        .mc-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .mc-brand-title {
+            font-weight: 700 !important;
+            font-size: 0.98rem;
+            color: #f8fafc;
+            letter-spacing: 0.25px;
+        }
+
+        .mc-brand-sub {
+            font-size: 0.66rem;
+            color: #7dd3fc;
+            letter-spacing: 0.85px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Panel profil operator */
+        .sidebar-mission-control .user-panel {
+            border-bottom: 1px solid var(--mc-border-dark) !important;
+            padding-bottom: 0.9rem !important;
+            margin-bottom: 0.75rem !important;
+        }
+
+        .mc-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .mc-online-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        /* Header kategori menu */
+        .sidebar-mission-control .nav-header {
+            color: var(--mc-text-muted-dark) !important;
+            font-size: 0.68rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 0.85rem 1rem 0.35rem !important;
+        }
+
+        /* Item navigasi */
+        .sidebar-mission-control .nav-sidebar > .nav-item {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-mission-control .nav-sidebar .nav-link {
+            color: #cbd5e1 !important;
+            border-radius: 10px !important;
+            padding: 0.58rem 0.85rem !important;
+            transition: all 0.2s ease;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-mission-control .nav-sidebar .nav-link .nav-icon {
+            color: #94a3b8;
+            margin-right: 6px;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar-mission-control .nav-sidebar .nav-link:hover {
+            background: rgba(56, 189, 248, 0.08) !important;
+            color: #ffffff !important;
+            border-color: rgba(56, 189, 248, 0.18);
+            transform: translateX(3px);
+        }
+
+        .sidebar-mission-control .nav-sidebar .nav-link:hover .nav-icon {
+            color: var(--mc-cyan);
+            transform: scale(1.06);
+        }
+
+        .sidebar-mission-control .nav-sidebar .nav-link.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.36) 0%, rgba(14, 165, 233, 0.18) 100%) !important;
+            color: #ffffff !important;
+            font-weight: 600;
+            border-color: rgba(56, 189, 248, 0.42) !important;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.18) !important;
+        }
+
+        .sidebar-mission-control .nav-sidebar .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 20%;
+            height: 60%;
+            width: 3.5px;
+            border-radius: 0 4px 4px 0;
+            background: var(--mc-cyan);
+            box-shadow: 0 0 10px var(--mc-cyan);
+        }
+
+        .sidebar-mission-control .nav-sidebar .nav-link.active .nav-icon {
+            color: var(--mc-cyan) !important;
+        }
+
+        /* Badge pill yang lebih halus */
+        .mc-badge-live {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            font-size: 0.64rem;
+            letter-spacing: 0.6px;
+            padding: 3px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .mc-badge-aos {
+            background: rgba(14, 165, 233, 0.18);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            font-size: 0.64rem;
+            letter-spacing: 0.5px;
+            padding: 3px 7px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        /* Area konten & alert */
+        .content-wrapper {
+            background-color: var(--mc-surface);
+        }
+
+        .content-header h1 {
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.2px;
+        }
+
+        .alert {
+            border: 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }
+
+        .main-footer {
+            background-color: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            color: #475569;
+        }
+    </style>
+
     @stack('styles')
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
@@ -51,21 +268,26 @@
         </ul>
     </nav>
 
-    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+    <aside class="main-sidebar sidebar-mission-control elevation-4">
         <a href="{{ route('dashboard') }}" class="brand-link">
-            <i class="fas fa-satellite brand-image"></i>
-            <span class="brand-text font-weight-light">Satellite System</span>
+            <span class="mc-brand-icon">
+                <i class="fas fa-satellite"></i>
+            </span>
+            <span class="mc-brand-text">
+                <span class="mc-brand-title">Satellite System</span>
+                <span class="mc-brand-sub">Orbital Telemetry</span>
+            </span>
         </a>
 
         <div class="sidebar">
-            <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-                <div class="image">
-                    <i class="fas fa-user-circle fa-2x text-white"></i>
+            <div class="user-panel mt-3 pb-3 mb-3 d-flex align-items-center">
+                <div class="mc-avatar">
+                    <i class="fas fa-user-astronaut"></i>
                 </div>
-                <div class="info">
-                    <a href="#" class="d-block">{{ Auth::user()->name }}</a>
-                    <small class="text-muted">
-                        <i class="fas fa-circle text-success" style="font-size: 8px;"></i> 
+                <div class="info ml-2">
+                    <a href="#" class="d-block text-white font-weight-bold">{{ Auth::user()->name }}</a>
+                    <small class="d-flex align-items-center mt-1" style="color: #94a3b8;">
+                        <span class="mc-online-dot"></span>
                         {{ ucfirst(Auth::user()->role) }}
                     </small>
                 </div>
@@ -73,7 +295,7 @@
 
             <nav class="mt-2">
                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-                    
+
                     <li class="nav-item">
                         <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-tachometer-alt"></i>
@@ -95,7 +317,7 @@
                             <i class="nav-icon fas fa-globe-asia"></i>
                             <p>
                                 Global Tracking
-                                <span class="right badge badge-danger">LIVE</span>
+                                <span class="right badge mc-badge-live">LIVE</span>
                             </p>
                         </a>
                     </li>
@@ -105,7 +327,7 @@
                             <i class="nav-icon fas fa-calendar-alt"></i>
                             <p>
                                 Pass Prediction
-                                <span class="right badge badge-info">AOS/LOS</span>
+                                <span class="right badge mc-badge-aos">AOS/LOS</span>
                             </p>
                         </a>
                     </li>
@@ -124,7 +346,7 @@
                             <i class="nav-icon fas fa-chart-bar"></i>
                             <p>Statistics</p>
                         </a>
-                    </li>                    
+                    </li>
                 </ul>
             </nav>
         </div>
@@ -148,7 +370,7 @@
 
         <section class="content">
             <div class="container-fluid">
-                
+
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         <i class="fas fa-check-circle mr-1"></i> {{ session('success') }}

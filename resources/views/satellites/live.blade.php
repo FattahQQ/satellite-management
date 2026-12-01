@@ -25,6 +25,18 @@
             object-fit: contain;
             transition: transform 0.2s ease;
         }
+
+        /* Gambar Ikon Ground Station Custom */
+        .gs-img-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: 82% center;
+            background-color: #0b101d;
+            border: 2px solid #ffffff;
+            transition: transform 0.2s ease;
+        }
         
         /* Label Nama Satelit Transparan Tanpa Blok Putih */
         .satellite-label {
@@ -43,16 +55,6 @@
                  0px  2px 4px rgba(0, 0, 0, 0.95);
             white-space: nowrap;
             pointer-events: none;
-        }
-        
-        /* Ikon Ground Station diperkecil menjadi 14px */
-        .gs-custom-icon {
-            display: flex; justify-content: center; align-items: center;
-            background-color: rgba(255,255,255,0.9);
-            border-radius: 50%; border: 2px solid;
-            box-shadow: 0 0 3px rgba(0,0,0,0.4);
-            width: 14px; 
-            height: 14px; 
         }
 
         .dropdown-menu-filter { padding: 15px; } 
@@ -171,6 +173,8 @@
 
             const satellites = @json($satellites);
             const satMarkerImgUrl = "{{ asset('images/satellite-marker.png') }}";
+            const gsDefaultMarkerImgUrl = "{{ asset('images/ground-station-marker.png') }}";
+            const storageBaseUrl = "{{ asset('storage') }}";
             const colors = ['#ff3333', '#00ff00', '#3366ff', '#ffff00', '#ff00ff', '#00ffff'];
 
             function parseTLEEpoch(tleLine1) {
@@ -238,14 +242,23 @@
                 };
 
                 if (sat.ground_station) {
+                    const hasCustomGsImage = Boolean(sat.ground_station.image);
+                    const gsImgSrc = hasCustomGsImage
+                        ? `${storageBaseUrl}/${sat.ground_station.image}`
+                        : gsDefaultMarkerImgUrl;
+                    const gsImgStyle = hasCustomGsImage
+                        ? `border-color: ${color}; object-position: center; filter: drop-shadow(0 0 5px ${color});`
+                        : `border-color: ${color}; filter: drop-shadow(0 0 5px ${color});`;
+
                     let gsIcon = L.divIcon({
                         className: 'custom-icon',
                         html: `
                             <div class="satellite-marker-wrapper">
-                                <div class="gs-custom-icon" style="border-color: ${color};">
-                                    <i class="fas fa-satellite-dish" style="color: ${color}; font-size: 8px;"></i>
-                                </div>
-                                <div class="satellite-label" style="font-size: 9px; color: #ffeb3b;">
+                                <img src="${gsImgSrc}"
+                                     alt="GS: ${sat.ground_station.name}"
+                                     class="gs-img-icon"
+                                     style="${gsImgStyle}">
+                                <div class="satellite-label" style="font-size: 9px; color: #ffeb3b; text-decoration: underline; text-decoration-color: ${color}; text-decoration-thickness: 1.5px;">
                                     GS: ${sat.ground_station.name}
                                 </div>
                             </div>
@@ -259,7 +272,12 @@
                         .join('<br>');
 
                     let gsPopupContent = `
-                        <div style="min-width: 170px; font-family: Arial, sans-serif;">
+                        <div style="min-width: 185px; font-family: Arial, sans-serif;">
+                            <div class="mb-2 text-center">
+                                <img src="${gsImgSrc}"
+                                     alt="${sat.ground_station.name}"
+                                     style="width: 100%; max-height: 100px; object-fit: cover; ${hasCustomGsImage ? 'object-position: center;' : 'object-position: 82% center; background:#0b101d;'} border-radius: 4px;">
+                            </div>
                             <h6 class="mb-2 pb-2 border-bottom text-dark font-weight-bold" style="font-size: 13px;">
                                 <i class="fas fa-broadcast-tower text-secondary"></i> GS: ${sat.ground_station.name}
                             </h6>
