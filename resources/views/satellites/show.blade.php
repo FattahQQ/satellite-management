@@ -28,24 +28,22 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            transform: translate(-50%, -10px); 
+            transform: translate(-50%, -22px); 
         }
 
-        /* Animasi titik berkedip */
-        .blinking-dot {
-            width: 16px;
-            height: 16px;
-            background-color: #ff3333; 
-            border-radius: 50%;
-            border: 2px solid #ffffff;
-            box-shadow: 0 0 0 rgba(255, 51, 51, 0.7);
-            animation: pulse-warning 1.5s infinite;
+        /* Gambar Ikon Satelit Custom */
+        .satellite-img-icon {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 6px #ff3333) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+            transition: transform 0.2s ease;
         }
 
         /* Nama Satelit */
         .satellite-label {
-            margin-top: 6px;
-            background-color: rgba(255, 255, 255, 0.9);
+            margin-top: 2px;
+            background-color: rgba(255, 255, 255, 0.92);
             padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
@@ -53,13 +51,7 @@
             color: #333;
             border: 1px solid #ccc;
             white-space: nowrap;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
-
-        @keyframes pulse-warning {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 51, 51, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 15px rgba(255, 51, 51, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 51, 51, 0); }
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
         }
     </style>
 @endpush
@@ -86,9 +78,11 @@
             <div class="card shadow-sm flex-grow-1 mb-3">
                 <div class="card-header">
                     <h3 class="card-title">Information</h3>
-                    <div class="card-tools">
-                        <a href="{{ route('satellites.edit', $satellite) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Edit</a>
-                    </div>
+                    @if(auth()->user()->role === 'admin')
+                        <div class="card-tools">
+                            <a href="{{ route('satellites.edit', $satellite) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Edit</a>
+                        </div>
+                    @endif
                 </div>
                 <div class="card-body p-0">
                     <table class="table table-striped m-0">
@@ -203,13 +197,14 @@
             var satName = "{{ $satellite->name }}";
             var tle1 = "{{ $satellite->tle_line1 }}";
             var tle2 = "{{ $satellite->tle_line2 }}";
+            var satMarkerImgUrl = "{{ asset('images/satellite-marker.png') }}";
 
             var customIcon = L.divIcon({
                 className: 'custom-satellite-icon', 
                 html: `
                     <div class="satellite-marker-wrapper">
-                        <div class="blinking-dot"></div>
-                        <div class="satellite-label" style="border-bottom: 2px solid #ff3333;">${satName}</div>
+                        <img src="${satMarkerImgUrl}" alt="${satName}" class="satellite-img-icon">
+                        <div class="satellite-label" style="border-bottom: 3px solid #ff3333;">${satName}</div>
                     </div>
                 `,
                 iconSize: [0, 0], iconAnchor: [0, 0] 
@@ -278,10 +273,8 @@
             updateLiveTelemetry();
             setInterval(updateLiveTelemetry, 1000); 
             
-            // Perbarui ukuran peta setelah struktur flexbox selesai dimuat
             setTimeout(function() { map.invalidateSize(); }, 500);
             
-            // Tambahan: Pastikan peta me-resize ulang jika ukuran jendela berubah
             window.addEventListener('resize', function() {
                 map.invalidateSize();
             });

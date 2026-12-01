@@ -15,34 +15,41 @@
         .leaflet-container img { max-width: none !important; max-height: none !important; }
         .satellite-marker-wrapper {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            transform: translate(-50%, -10px); 
+            transform: translate(-50%, -14px); 
         }
         
-        /* Satelit tetap menonjol (14px) */
-        .blinking-dot {
-            width: 14px; 
-            height: 14px; 
-            border-radius: 50%; border: 2px solid #ffffff;
-            animation: pulse-generic 1.5s infinite;
+        /* Ikon Satelit Menonjol dengan Latar Warna & Animasi Denyut */
+        .satellite-custom-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 13px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+            animation: pulse-generic 1.8s infinite;
         }
         
         .satellite-label {
-            margin-top: 6px; 
-            background-color: rgba(255, 255, 255, 0.9);
+            margin-top: 5px; 
+            background-color: rgba(255, 255, 255, 0.92);
             padding: 2px 8px; 
             border-radius: 4px; 
             font-size: 11px; 
             font-weight: bold; color: #333; border: 1px solid #ccc;
-            white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.25);
         }
         
         @keyframes pulse-generic {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 50px rgba(255, 255, 255, 0); }
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.75); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
             100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
         }
         
-        /* Ikon Ground Station diperkecil lagi menjadi 14px */
+        /* Ikon Ground Station diperkecil menjadi 14px */
         .gs-custom-icon {
             display: flex; justify-content: center; align-items: center;
             background-color: rgba(255,255,255,0.9);
@@ -202,7 +209,9 @@
                     className: 'custom-icon',
                     html: `
                         <div class="satellite-marker-wrapper">
-                            <div class="blinking-dot" style="background-color: ${color}; box-shadow: 0 0 0 rgba(${hexToRgb(color)}, 0.7);"></div>
+                            <div class="satellite-custom-icon" style="background-color: ${color}; box-shadow: 0 0 10px rgba(${hexToRgb(color)}, 0.85);">
+                                <i class="fas fa-satellite"></i>
+                            </div>
                             <div class="satellite-label" style="border-bottom: 2px solid ${color}">${sat.name}</div>
                         </div>
                     `,
