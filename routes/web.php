@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SatelliteController;
 use App\Http\Controllers\GroundStationController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserActivityLogController;
 
 // Redirect awal ke login
 Route::redirect('/', '/login');
@@ -23,7 +24,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // --- FITUR UTAMA APLIKASI ---
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'activity.log'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/statistics', [DashboardController::class, 'statistics'])->name('statistics');
 
@@ -48,7 +49,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/satellites/live-tracking', [SatelliteController::class, 'liveTracking'])->name('satellites.live');
     Route::get('/satellites/pass-prediction', [SatelliteController::class, 'passPrediction'])->name('satellites.pass-prediction');
 
-    // Rute KHUSUS ADMIN (Tambah, Edit, Hapus, Sync TLE, Manajemen User)
+    // Rute KHUSUS ADMIN (Tambah, Edit, Hapus, Sync TLE, Manajemen User, Activity Logs)
     Route::middleware(['role:admin'])->group(function () {
         Route::post('/satellites/sync-all-tle', [SatelliteController::class, 'syncAllTLE'])->name('satellites.sync-all-tle');
         Route::resource('satellites', SatelliteController::class)->except(['index', 'show']);
@@ -56,6 +57,7 @@ Route::middleware(['auth'])->group(function () {
 
         Route::resource('ground-stations', GroundStationController::class)->except(['index', 'show']);
         Route::resource('users', UserController::class)->except(['show']);
+        Route::get('/activity-logs', [UserActivityLogController::class, 'index'])->name('activity-logs.index');
     });
 
     // Rute BACA DATA (Bisa diakses Admin & User biasa)

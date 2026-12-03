@@ -422,6 +422,13 @@
                                 <p>Users</p>
                             </a>
                         </li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('activity-logs.index') }}" class="nav-link {{ request()->routeIs('activity-logs.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-history"></i>
+                                <p>Activity Logs</p>
+                            </a>
+                        </li>
                     @endif
                 </ul>
             </nav>
