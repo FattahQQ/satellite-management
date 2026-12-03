@@ -317,7 +317,7 @@
                     <i class="far fa-user"></i> {{ Auth::user()->name }}
                 </a>
                 <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
-                    <a href="#" class="dropdown-item">
+                    <a href="{{ route('profile.edit') }}" class="dropdown-item">
                         <i class="fas fa-user mr-2"></i> Profile
                     </a>
                     <div class="dropdown-divider"></div>
@@ -350,7 +350,7 @@
                     <i class="fas fa-user-astronaut"></i>
                 </div>
                 <div class="info ml-2">
-                    <a href="#" class="d-block text-white font-weight-bold">{{ Auth::user()->name }}</a>
+                    <a href="{{ route('profile.edit') }}" class="d-block text-white font-weight-bold">{{ Auth::user()->name }}</a>
                     <small class="d-flex align-items-center mt-1" style="color: #94a3b8;">
                         <span class="mc-online-dot"></span>
                         {{ ucfirst(Auth::user()->role) }}
@@ -412,6 +412,17 @@
                             <p>Statistics</p>
                         </a>
                     </li>
+
+                    @if(Auth::user()->role === 'admin')
+                        <li class="nav-header">ADMINISTRATION</li>
+
+                        <li class="nav-item">
+                            <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
+                                <i class="nav-icon fas fa-users-cog"></i>
+                                <p>Users</p>
+                            </a>
+                        </li>
+                    @endif
                 </ul>
             </nav>
         </div>

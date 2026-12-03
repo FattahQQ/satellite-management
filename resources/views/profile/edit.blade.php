@@ -1,0 +1,133 @@
+@extends('layouts.admin')
+
+@section('title', 'Operator Profile')
+@section('page-title', 'Operator Profile')
+
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
+    <li class="breadcrumb-item active">Profile</li>
+@endsection
+
+@push('styles')
+<style>
+    .mc-profile-card {
+        background: var(--d-card);
+        border: 1px solid var(--d-line);
+        border-radius: var(--d-radius, 14px);
+        overflow: hidden;
+    }
+
+    .mc-profile-head {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--d-line);
+        background: linear-gradient(135deg, rgba(16, 31, 60, 0.96), rgba(12, 24, 48, 0.96));
+    }
+
+    .mc-profile-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--d-ink);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .mc-profile-body { padding: 22px; }
+
+    .mc-label {
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--d-ink);
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .mc-control {
+        background-color: var(--d-bg2) !important;
+        border: 1px solid rgba(255, 255, 255, .12) !important;
+        color: var(--d-ink) !important;
+        border-radius: 9px !important;
+        height: 40px;
+        font-size: .88rem;
+    }
+
+    .mc-control:focus {
+        border-color: var(--d-cyan) !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, .16) !important;
+    }
+
+    .mc-meta-box {
+        background: var(--d-bg2);
+        border: 1px solid var(--d-line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 18px;
+        font-size: .84rem;
+        color: var(--d-muted);
+    }
+
+    .mc-btn-save {
+        background: var(--d-blue);
+        color: #ffffff;
+        border: 1px solid rgba(56, 189, 248, .35);
+        border-radius: 9px;
+        padding: 8px 20px;
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    .mc-btn-save:hover {
+        background: #4b99ff;
+        color: #ffffff;
+    }
+</style>
+@endpush
+
+@section('content')
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mc-profile-card">
+            <div class="mc-profile-head">
+                <h3 class="mc-profile-title">
+                    <i class="fas fa-user-astronaut" style="color: var(--d-cyan);"></i>
+                    Account &amp; Operator Information
+                </h3>
+            </div>
+
+            <form action="{{ route('profile.update') }}" method="POST">
+                @csrf
+                @method('PUT')
+                <div class="mc-profile-body">
+                    <div class="mc-meta-box">
+                        <strong>Role:</strong> <span style="color: var(--d-teal);">{{ ucfirst($user->role ?? 'user') }}</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name" class="mc-label">Name</label>
+                        <input type="text" id="name" name="name"
+                               class="form-control mc-control @error('name') is-invalid @enderror"
+                               value="{{ old('name', $user->name) }}" required>
+                        @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label for="email" class="mc-label">Email Address</label>
+                        <input type="email" id="email" name="email"
+                               class="form-control mc-control @error('email') is-invalid @enderror"
+                               value="{{ old('email', $user->email) }}" required>
+                        @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="text-right mt-4 pt-3" style="border-top: 1px solid var(--d-line);">
+                        <a href="{{ route('dashboard') }}" class="btn btn-secondary mr-2" style="border-radius: 9px;">Back</a>
+                        <button type="submit" class="btn mc-btn-save">
+                            <i class="fas fa-save mr-1"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endsection
