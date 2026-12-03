@@ -11,24 +11,71 @@
 
     <style>
         :root {
+            --d-bg: #091224;
+            --d-bg2: #0c1830;
+            --d-card: #101f3c;
+            --d-card2: #14264a;
+            --d-line: rgba(255, 255, 255, .08);
+            --d-ink: #eaf1ff;
+            --d-muted: #8fa3c4;
+            --d-blue: #2f86ff;
+            --d-cyan: #38bdf8;
+            --d-teal: #2dd4bf;
+            --d-amber: #fbbf24;
+            --d-coral: #fb7185;
             --mc-sidebar-top: #091124;
             --mc-sidebar-bottom: #101b38;
-            --mc-surface: #f4f7fb;
             --mc-border-dark: rgba(148, 163, 184, 0.14);
             --mc-text-muted-dark: #64748b;
             --mc-cyan: #38bdf8;
         }
 
-        body {
-            background-color: var(--mc-surface);
+        html, body {
+            background-color: var(--d-bg) !important;
+            color: var(--d-ink);
+            overflow-x: hidden;
         }
 
-        /* Navbar atas lebih bersih dan lembut */
+        .wrapper {
+            background-color: var(--d-bg) !important;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navbar atas */
         .main-header.navbar {
-            background-color: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid #e2e8f0;
-            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+            background-color: var(--d-bg2) !important;
+            border-bottom: 1px solid var(--d-line) !important;
+            box-shadow: 0 2px 12px rgba(2, 6, 23, 0.35);
+            z-index: 1034;
+        }
+
+        .main-header .nav-link,
+        .main-header .navbar-nav .nav-link {
+            color: var(--d-muted) !important;
+        }
+
+        .main-header .nav-link:hover {
+            color: var(--d-ink) !important;
+        }
+
+        .main-header .dropdown-menu {
+            background-color: var(--d-card) !important;
+            border: 1px solid var(--d-line) !important;
+            box-shadow: 0 12px 28px rgba(2, 6, 23, 0.55);
+        }
+
+        .main-header .dropdown-item {
+            color: var(--d-ink) !important;
+        }
+
+        .main-header .dropdown-item:hover {
+            background-color: rgba(56, 189, 248, 0.12) !important;
+            color: #ffffff !important;
+        }
+
+        .main-header .dropdown-divider {
+            border-top-color: var(--d-line) !important;
         }
 
         /* Sidebar tema Mission Control */
@@ -36,6 +83,7 @@
             background: linear-gradient(180deg, var(--mc-sidebar-top) 0%, var(--mc-sidebar-bottom) 100%) !important;
             border-right: 1px solid var(--mc-border-dark);
             box-shadow: 4px 0 24px rgba(2, 6, 23, 0.45) !important;
+            z-index: 1038;
         }
 
         .sidebar-mission-control .brand-link {
@@ -82,7 +130,6 @@
             margin-top: 2px;
         }
 
-        /* Panel profil operator */
         .sidebar-mission-control .user-panel {
             border-bottom: 1px solid var(--mc-border-dark) !important;
             padding-bottom: 0.9rem !important;
@@ -113,7 +160,6 @@
             margin-right: 5px;
         }
 
-        /* Header kategori menu */
         .sidebar-mission-control .nav-header {
             color: var(--mc-text-muted-dark) !important;
             font-size: 0.68rem !important;
@@ -123,7 +169,6 @@
             padding: 0.85rem 1rem 0.35rem !important;
         }
 
-        /* Item navigasi */
         .sidebar-mission-control .nav-sidebar > .nav-item {
             margin-bottom: 4px;
         }
@@ -179,7 +224,6 @@
             color: var(--mc-cyan) !important;
         }
 
-        /* Badge pill yang lebih halus */
         .mc-badge-live {
             background: rgba(239, 68, 68, 0.18);
             color: #fca5a5;
@@ -202,27 +246,48 @@
             font-weight: 700;
         }
 
-        /* Area konten & alert */
+        /* Area konten, header, alert, dan footer */
         .content-wrapper {
-            background-color: var(--mc-surface);
+            background-color: var(--d-bg) !important;
+            color: var(--d-ink);
         }
 
-        .content-header h1 {
+        .content-header h1,
+        .content-header .m-0 {
             font-weight: 700;
-            color: #0f172a;
+            color: var(--d-ink) !important;
             letter-spacing: -0.2px;
+        }
+
+        .content-header .breadcrumb {
+            background: transparent;
+            margin-bottom: 0;
+        }
+
+        .content-header .breadcrumb-item,
+        .content-header .breadcrumb-item a,
+        .content-header .breadcrumb-item.active {
+            color: var(--d-muted) !important;
+        }
+
+        .content-header .breadcrumb-item a:hover {
+            color: var(--d-cyan) !important;
         }
 
         .alert {
             border: 0;
             border-radius: 10px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            box-shadow: 0 4px 14px rgba(2, 6, 23, 0.25);
         }
 
         .main-footer {
-            background-color: #ffffff;
-            border-top: 1px solid #e2e8f0;
-            color: #475569;
+            background-color: var(--d-bg2) !important;
+            border-top: 1px solid var(--d-line) !important;
+            color: var(--d-muted) !important;
+        }
+
+        .main-footer a {
+            color: var(--d-cyan);
         }
     </style>
 
@@ -231,7 +296,7 @@
 <body class="hold-transition sidebar-mini layout-fixed">
 <div class="wrapper">
 
-    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+    <nav class="main-header navbar navbar-expand">
         <ul class="navbar-nav">
             <li class="nav-item">
                 <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
